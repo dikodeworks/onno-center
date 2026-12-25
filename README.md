@@ -36,7 +36,7 @@ Penyimpanan KV dan jadwal tiap menit dibuat otomatis saat deploy pertama. Jadwal
 
 Font: Google Sans (SIL Open Font License).
 
-Foto IT Camp 2026 diambil dari akun [Threads resmi Onno Center](https://www.threads.com/@onno.center.international). Logo diambil dari foto profil [Instagram resminya](https://www.instagram.com/onno.center.international/) (640 px, latar dibuat transparan). Ilustrasi Onno W. Purbo di bagian pembuka dipotong dari gambar utama [situs lama](http://onnocenter.or.id/images/bg/bg-onno_optimized.png).
+Foto IT Camp 2026 diambil dari akun [Threads resmi Onno Center](https://www.threads.com/@onno.center.international). Logo diambil dari foto profil [Instagram resminya](https://www.instagram.com/onno.center.international/) (640 px, latar dibuat transparan). Karikatur Onno W. Purbo di bagian pembuka digambar untuk situs ini berdasarkan foto di [situs Alumni ITB](https://alumni.itb.ac.id/wp-content/uploads/2020/11/onno-w.jpg).
 
 Ikon media sosial: [Simple Icons](https://simpleicons.org) (CC0). Ikon lainnya: [Lucide](https://lucide.dev) (ISC).
 
