@@ -52,6 +52,45 @@
   });
 })();
 
+// Slider IT Camp: tombol panah dan pilihan tahun, selalu mengikuti slide yang sedang tampil.
+(() => {
+  const track = document.querySelector('.slider');
+  const slides = [...track.children];
+  const line = document.querySelector('.garis');
+  const arrows = document.querySelectorAll('.geser button');
+  let now = -1;
+  let wait;
+  const left = (i) => slides[i].offsetLeft - slides[0].offsetLeft;
+
+  // Tandai tahun ke-i pada garis waktu.
+  const mark = (i) => {
+    now = i;
+    years.forEach((b, n) => (n === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+    arrows[0].disabled = i === 0;
+    arrows[1].disabled = i === slides.length - 1;
+    line.scrollLeft = years[i].offsetLeft - (line.clientWidth - years[i].offsetWidth) / 2;
+  };
+  const go = (i) => { mark(i); track.scrollTo({ left: left(i) }); };
+  const sync = () => mark(Math.min(slides.length - 1, Math.max(0, Math.round(track.scrollLeft / left(1)))));
+
+  const years = slides.map((slide, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = slide.dataset.tahun;
+    button.addEventListener('click', () => go(i));
+    return button;
+  });
+  line.append(...years);
+  arrows.forEach((b) => b.addEventListener('click', () => go(now + Number(b.dataset.arah))));
+
+  line.hidden = false;
+  document.querySelector('.geser').hidden = false;
+  // Saat digeser dengan jari, tunggu sampai berhenti baru tandai tahunnya.
+  track.addEventListener('scroll', () => { clearTimeout(wait); wait = setTimeout(sync, 120); }, { passive: true });
+  addEventListener('resize', () => track.scrollTo({ left: left(now), behavior: 'instant' }));
+  sync();
+})();
+
 // Tombol untuk menghentikan animasi latar; pilihannya diingat.
 (() => {
   const root = document.documentElement;

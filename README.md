@@ -1,6 +1,6 @@
 # onno-center
 
-Versi ringan dan modern dari situs [Onno Center](http://onnocenter.or.id): satu halaman HTML5 responsif, tanpa framework dan tanpa proses build. Berjalan di Cloudflare Workers: `public/` berisi situsnya, `src/worker.js` memperbarui "Video Terbaru".
+Versi ringan dan modern dari situs [Onno Center](http://onnocenter.or.id): satu halaman HTML5 responsif, tanpa framework dan tanpa proses build. Berjalan di Cloudflare Workers: `public/` berisi situsnya, `src/worker.js` memperbarui "Video Terbaru" dan jumlah pengikut.
 
 ## Menjalankan di komputer sendiri
 
@@ -28,6 +28,8 @@ Penyimpanan KV dan jadwal tiap menit dibuat otomatis saat deploy pertama. Jadwal
 - **Video Terbaru:** terisi otomatis dari YouTube, lihat di bawah.
 - **Penghargaan:** daftar `ul.awards` di bagian Profil. Isinya mengikuti [wiki Onno Center](https://lms.onnocenter.or.id/wiki/index.php/Onno_W._Purbo#Penghargaan); tambahkan yang baru di baris paling atas.
 - **Latar beranimasi:** gambar SVG di blok `latar` pada `public/index.html` (wajanbolic, internet, OpenBTS, AI, Linux, RT/RW-net, keamanan siber, VoIP, server, mesh, eBook, IoT); posisi dan geraknya di `public/assets/style.css`.
+- **Jumlah pengikut:** terisi otomatis, lihat di bawah. Angka di bagian `#sosial` hanya cadangan (dicek 25 Desember 2026).
+- **Perjalanan IT Camp:** satu `<li data-tahun="…">` per tahun di bagian `#itcamp`. Foto di `public/assets/img/camp/` (`tahun-nomor.webp`); kelas `n1`, `n2`, `n3`, `n5` sesuai jumlah foto, `n0` jika belum ada. Tahun baru cukup ditambah sebagai `<li>`, tombolnya muncul sendiri.
 - **Sketsa di latar:** `public/assets/img/sketsa/`. Wajah dari gambar utama situs lama; peserta IT Camp 2026, seminar, dan wajanbolic dibuat dari foto kegiatan Onno Center.
 - **Tautan:** jalankan `python3 cek-tautan.py` untuk memastikan semuanya masih hidup.
 - **Warna:** variabel di bagian atas `public/assets/style.css`. Hanya biru yang jadi aksen; kartu putih bergaris bisa diklik, kartu abu-abu hanya informasi.
@@ -45,3 +47,9 @@ Ikon media sosial: [Simple Icons](https://simpleicons.org) (CC0). Ikon lainnya: 
 Judul `OWP 20261216 EduSummit 0` otomatis ditampilkan sebagai "EduSummit 0" dengan tanggal 16 Des 2026. Judul dengan format lain tampil apa adanya, dengan tanggal unggahnya.
 
 Feed publik YouTube bisa terlambat sekitar 15 menit. Supaya lebih cepat, buat kunci YouTube Data API v3 (gratis) di Google Cloud Console, lalu simpan sebagai secret `YOUTUBE_API_KEY` di pengaturan Worker. Jangan tulis kuncinya di repositori.
+
+## Jumlah pengikut (otomatis tiap 24 jam)
+
+`src/worker.js` membaca angka pengikut dari halaman publik X, YouTube, LinkedIn, dan Instagram sekali sehari mulai pukul 07.00 WIB, satu akun per menit. Alamat dan polanya ada di `ACCOUNTS`. Bila suatu akun gagal dibaca, angka terakhirnya tetap tampil dan galatnya tercatat di log Worker (`Pengikut …`).
+
+X, LinkedIn, dan Instagram tidak menyediakan cara ini secara resmi (`robots.txt` mereka menolak pembacaan otomatis), jadi sewaktu-waktu bisa diblokir. Untuk YouTube, secret `YOUTUBE_API_KEY` di atas otomatis dipakai sebagai jalur resminya.

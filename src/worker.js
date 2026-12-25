@@ -1,13 +1,14 @@
 // Worker Cloudflare untuk situs Onno Center.
 // Berkas di public/ dilayani langsung oleh Cloudflare. Worker ini hanya mengurus /data/feed.json:
-// tiap menit (cron di wrangler.jsonc) ia mengambil video terbaru dari YouTube dan menyimpannya di KV.
+// tiap menit (cron di wrangler.jsonc) ia mengambil video terbaru dari YouTube, dan sekali sehari
+// jumlah pengikut tiap akun media sosial, lalu menyimpannya di KV.
 const CHANNEL = 'UCvYfBQdMzsWTbNAsgJEC7Ig';
 const COUNT = 9;
 
-async function get(url) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+async function get(url, headers) {
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) });
   // Alamat tidak ikut dicatat karena bisa memuat kunci.
-  if (!res.ok) throw new Error(`YouTube menjawab HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`${new URL(res.url || url).hostname} menjawab HTTP ${res.status}`);
   return res;
 }
 
@@ -50,14 +51,50 @@ function tidy(title, published) {
 const hasLargeImage = (id) => fetch(`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, { method: 'HEAD' })
   .then((res) => res.ok, () => false);
 
-async function refresh(env) {
+// Angka pengikut di halaman publik tiap akun: [alamat, pola]. Angkanya bisa berupa "41891" atau "207K".
+const ACCOUNTS = {
+  youtube: ['https://www.youtube.com/@OnnoCenter/about', /"([\d.,]+)([KM]?) subscribers"/],
+  x: ['https://syndication.twitter.com/srv/timeline-profile/screen-name/onnowpurbo',
+    /"followers_count":(\d+)()(?:(?!"followers_count")[^])*?"screen_name":"onnowpurbo"/],
+  linkedin: ['https://www.linkedin.com/in/onno-purbo-6851939a', /FollowAction"[^}]*?"userInteractionCount":(\d+)()/],
+  instagram: ['https://www.instagram.com/onno.center.international/', /content="([\d.,]+)([KM]?) Followers/],
+};
+const FOLLOWERS_EVERY = 24 * 60; // menit
+
+async function countFollowers(name, key) {
+  if (name === 'youtube' && key) {
+    const query = new URLSearchParams({ part: 'statistics', id: CHANNEL, key });
+    const { items } = await (await get(`https://www.googleapis.com/youtube/v3/channels?${query}`)).json();
+    return Number(items[0].statistics.subscriberCount);
+  }
+  const [url, pattern] = ACCOUNTS[name];
+  const page = await (await get(url, {
+    'accept-language': 'en', 'user-agent': 'Mozilla/5.0 (compatible; FollowerCount/1.0)',
+  })).text();
+  const m = page.match(pattern);
+  const count = m && Math.round(m[1].replaceAll(',', '') * { '': 1, K: 1e3, M: 1e6 }[m[2]]);
+  if (!count) throw new Error('angka pengikut tidak ditemukan');
+  return count;
+}
+
+// `account`: akun yang jumlah pengikutnya ikut diperbarui kali ini, boleh kosong.
+async function refresh(env, account) {
   const stored = await env.FEED.get('feed');
-  const large = new Set(stored ? JSON.parse(stored).videos.filter((v) => v.large).map((v) => v.id) : []);
+  const old = stored ? JSON.parse(stored) : { videos: [] };
+  const followers = { ...old.followers };
+  if (account) {
+    try {
+      followers[account] = await countFollowers(account, env.YOUTUBE_API_KEY);
+    } catch (e) { // angka terakhir dipertahankan
+      console.error(`Pengikut ${account}: ${e.message}`);
+    }
+  }
+  const large = new Set(old.videos.filter((v) => v.large).map((v) => v.id));
   const videos = await Promise.all((await latest(env.YOUTUBE_API_KEY)).map(async ({ id, title, published }) => (
     { id, ...tidy(title, published), large: large.has(id) || await hasLargeImage(id) })));
   if (!videos.length) throw new Error('daftar video kosong');
   videos.sort((a, b) => b.date.localeCompare(a.date));
-  const feed = JSON.stringify({ videos });
+  const feed = JSON.stringify({ videos, followers });
   if (feed !== stored) await env.FEED.put('feed', feed); // KV gratis dibatasi 1.000 penulisan per hari
   return feed;
 }
@@ -65,7 +102,9 @@ async function refresh(env) {
 export default {
   // Bila gagal, isi KV tidak disentuh: situs tetap menampilkan daftar terakhir.
   async scheduled(event, env) {
-    await refresh(env);
+    // Sekali sehari mulai pukul 07.00 WIB (00.00 UTC), satu akun per menit.
+    const minute = Math.floor(event.scheduledTime / 60_000) % FOLLOWERS_EVERY;
+    await refresh(env, Object.keys(ACCOUNTS)[minute]);
   },
 
   async fetch(request, env) {

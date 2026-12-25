@@ -4,7 +4,7 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-17",
   "assets": { "directory": "./public", "binding": "ASSETS" },
-  // Tempat menyimpan daftar video. Dibuat otomatis saat deploy pertama.
+  // Tempat menyimpan daftar video dan jumlah pengikut. Dibuat otomatis saat deploy pertama.
   "kv_namespaces": [{ "binding": "FEED" }],
   // Cek video baru di YouTube setiap menit.
   "triggers": { "crons": ["* * * * *"] },
