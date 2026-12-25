@@ -1,1 +1,47 @@
 # onno-center
+
+Versi ringan dan modern dari situs [Onno Center](http://onnocenter.or.id): satu halaman HTML5 responsif, tanpa framework dan tanpa proses build. Berjalan di Cloudflare Workers: `public/` berisi situsnya, `src/worker.js` memperbarui "Video Terbaru".
+
+## Menjalankan di komputer sendiri
+
+```sh
+python3 -m http.server 8000 -d public
+```
+
+Di sini "Video Terbaru" memakai daftar tetap di `public/index.html`. Untuk mencoba lengkap dengan Worker-nya (perlu Node.js 22 ke atas): `npx wrangler dev`.
+
+## Memasang di Cloudflare Workers
+
+Lewat GitHub, tanpa memasang apa pun di komputer:
+
+1. Buka dashboard Cloudflare, menu **Workers & Pages**, buat Worker baru dari repositori GitHub ini.
+2. Nama Worker harus `onno-center`, sama dengan `wrangler.jsonc`. Perintah build dikosongkan; perintah deploy `npx wrangler deploy`.
+3. Setelah itu setiap push ke `main` langsung terpasang.
+
+Atau dari komputer yang punya Node.js 22 ke atas: `npx wrangler login`, lalu `npx wrangler deploy`.
+
+Penyimpanan KV dan jadwal tiap menit dibuat otomatis saat deploy pertama. Jadwal baru bisa butuh sampai 15 menit untuk mulai berjalan.
+
+## Mengubah isi
+
+- **Teks:** di `public/index.html`. Bahasa Indonesia ada di dalam elemen, bahasa Inggris di atribut `data-en`. Ubah keduanya bersamaan.
+- **Video Terbaru:** terisi otomatis dari YouTube, lihat di bawah.
+- **Penghargaan:** daftar `ul.awards` di bagian Profil. Isinya mengikuti [wiki Onno Center](https://lms.onnocenter.or.id/wiki/index.php/Onno_W._Purbo#Penghargaan); tambahkan yang baru di baris paling atas.
+- **Latar beranimasi:** gambar SVG di blok `latar` pada `public/index.html` (wajanbolic, internet, OpenBTS, AI, Linux, RT/RW-net, keamanan siber, VoIP, server, mesh, eBook, IoT); posisi dan geraknya di `public/assets/style.css`.
+- **Sketsa di latar:** `public/assets/img/sketsa/`. Wajah dari gambar utama situs lama; peserta IT Camp 2026, seminar, dan wajanbolic dibuat dari foto kegiatan Onno Center.
+- **Tautan:** jalankan `python3 cek-tautan.py` untuk memastikan semuanya masih hidup.
+- **Warna:** variabel di bagian atas `public/assets/style.css`. Hanya biru yang jadi aksen; kartu putih bergaris bisa diklik, kartu abu-abu hanya informasi.
+
+Font: Google Sans (SIL Open Font License).
+
+Foto IT Camp 2026 diambil dari akun [Threads resmi Onno Center](https://www.threads.com/@onno.center.international). Logo diambil dari foto profil [Instagram resminya](https://www.instagram.com/onno.center.international/) (640 px, latar dibuat transparan). Ilustrasi Onno W. Purbo di bagian pembuka dipotong dari gambar utama [situs lama](http://onnocenter.or.id/images/bg/bg-onno_optimized.png).
+
+Ikon media sosial: [Simple Icons](https://simpleicons.org) (CC0). Ikon lainnya: [Lucide](https://lucide.dev) (ISC).
+
+## Video Terbaru (otomatis dari YouTube)
+
+`src/worker.js` mengambil 9 video terbaru dari kanal Onno Center tiap menit dan menyimpannya di KV; halaman membacanya lewat `/data/feed.json`, juga tiap menit. Bila YouTube sedang gangguan, daftar terakhir tetap tampil. Riwayat dan galatnya ada di dashboard Cloudflare, bagian log Worker.
+
+Judul `OWP 20261216 EduSummit 0` otomatis ditampilkan sebagai "EduSummit 0" dengan tanggal 16 Des 2026. Judul dengan format lain tampil apa adanya, dengan tanggal unggahnya.
+
+Feed publik YouTube bisa terlambat sekitar 15 menit. Supaya lebih cepat, buat kunci YouTube Data API v3 (gratis) di Google Cloud Console, lalu simpan sebagai secret `YOUTUBE_API_KEY` di pengaturan Worker. Jangan tulis kuncinya di repositori.
