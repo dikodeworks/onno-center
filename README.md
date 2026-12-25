@@ -1,6 +1,6 @@
 # onno-center
 
-Versi ringan dan modern dari situs [Onno Center](http://onnocenter.or.id): satu halaman HTML5 responsif, tanpa framework dan tanpa proses build. Berjalan di Cloudflare Workers: `public/` berisi situsnya, `src/worker.js` memperbarui "Video Terbaru" dan jumlah pengikut.
+Versi ringan dan modern dari situs [Onno Center](http://onnocenter.or.id): satu halaman HTML5 responsif, tanpa framework dan tanpa proses build. Berjalan di Cloudflare Workers: `public/` berisi situsnya, `src/worker.js` memperbarui "Video terbaru" dan jumlah pengikut.
 
 ## Menjalankan di komputer sendiri
 
@@ -8,7 +8,7 @@ Versi ringan dan modern dari situs [Onno Center](http://onnocenter.or.id): satu 
 python3 -m http.server 8000 -d public
 ```
 
-Di sini "Video Terbaru" memakai daftar tetap di `public/index.html`. Untuk mencoba lengkap dengan Worker-nya (perlu Node.js 22 ke atas): `npx wrangler dev`.
+Di sini "Video terbaru" memakai daftar tetap di `public/index.html`. Untuk mencoba lengkap dengan Worker-nya (perlu Node.js 22 ke atas): `npx wrangler dev`.
 
 ## Memasang di Cloudflare Workers
 
@@ -25,7 +25,7 @@ Penyimpanan KV dan jadwal tiap menit dibuat otomatis saat deploy pertama. Jadwal
 ## Mengubah isi
 
 - **Teks:** di `public/index.html`. Bahasa Indonesia ada di dalam elemen, bahasa Inggris di atribut `data-en`. Ubah keduanya bersamaan.
-- **Video Terbaru:** terisi otomatis dari YouTube, lihat di bawah.
+- **Video terbaru:** terisi otomatis dari YouTube, lihat di bawah.
 - **Penghargaan:** daftar `ul.awards` di bagian Profil. Isinya mengikuti [wiki Onno Center](https://lms.onnocenter.or.id/wiki/index.php/Onno_W._Purbo#Penghargaan); tambahkan yang baru di baris paling atas.
 - **Latar beranimasi:** gambar SVG di blok `latar` pada `public/index.html` (wajanbolic, internet, OpenBTS, AI, Linux, RT/RW-net, keamanan siber, VoIP, server, mesh, eBook, IoT); posisi dan geraknya di `public/assets/style.css`.
 - **Jumlah pengikut:** terisi otomatis, lihat di bawah. Angka di bagian `#sosial` hanya cadangan (dicek 25 Desember 2026).
@@ -40,7 +40,7 @@ Foto IT Camp 2026 diambil dari akun [Threads resmi Onno Center](https://www.thre
 
 Ikon media sosial: [Simple Icons](https://simpleicons.org) (CC0). Ikon lainnya: [Lucide](https://lucide.dev) (ISC).
 
-## Video Terbaru (otomatis dari YouTube)
+## Video terbaru (otomatis dari YouTube)
 
 `src/worker.js` mengambil 9 video terbaru dari kanal Onno Center tiap menit dan menyimpannya di KV; halaman membacanya lewat `/data/feed.json`, juga tiap menit. Bila YouTube sedang gangguan, daftar terakhir tetap tampil. Riwayat dan galatnya ada di dashboard Cloudflare, bagian log Worker.
 

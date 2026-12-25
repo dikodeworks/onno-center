@@ -1,4 +1,4 @@
-// "Video Terbaru" dan jumlah pengikut: membaca data/feed.json dan memperbarui halaman tanpa muat ulang.
+// "Video terbaru" dan jumlah pengikut: membaca data/feed.json dan memperbarui halaman tanpa muat ulang.
 // Isinya dari src/worker.js. Jika belum ada, yang tertulis di index.html tetap tampil.
 (() => {
   const EVERY = 60_000;
